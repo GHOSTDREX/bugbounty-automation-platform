@@ -25,3 +25,5 @@ backend/__pycache__/
 *.db
 *.sqlite3
 .venv/
+
+!.env.local.example
