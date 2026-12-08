@@ -1,0 +1,27 @@
+# Secrets — never commit these
+backend/.env
+frontend/.env.local
+
+# Dependencies
+backend/venv/
+frontend/node_modules/
+
+# Build output
+frontend/.next/
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+
+# OS/editor junk
+.DS_Store
+
+# Additional security exclusions
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.db
+*.sqlite3
+.venv/

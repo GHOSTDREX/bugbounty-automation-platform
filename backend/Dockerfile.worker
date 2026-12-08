@@ -1,0 +1,33 @@
+# Worker image — includes recon tool binaries (Go-based ProjectDiscovery tools)
+FROM golang:1.22-bookworm AS tools
+
+RUN go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest && \
+    go install github.com/projectdiscovery/httpx/cmd/httpx@latest && \
+    go install github.com/projectdiscovery/katana/cmd/katana@latest && \
+    go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc libpq-dev git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=tools /go/bin/subfinder /usr/local/bin/subfinder
+COPY --from=tools /go/bin/httpx /usr/local/bin/httpx
+COPY --from=tools /go/bin/katana /usr/local/bin/katana
+COPY --from=tools /go/bin/nuclei /usr/local/bin/nuclei
+
+# Pull the public nuclei templates so -t has something to run.
+RUN nuclei -update-templates -silent || true
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+RUN useradd --create-home appuser && chown -R appuser:appuser /app /root/nuclei-templates 2>/dev/null || true
+USER appuser
+
+CMD ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info", "--concurrency=2"]

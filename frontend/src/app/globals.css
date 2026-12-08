@@ -1,0 +1,223 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Design tokens — "Terminal Ops" theme.
+  Deep near-black base, a sharp neon-green signal accent (classic terminal/
+  hacker green rather than a soft corporate teal), glow effects on
+  interactive elements, and a faint scanline texture across the whole app.
+*/
+:root {
+  --background: 150 15% 3%;
+  --foreground: 140 30% 92%;
+  --surface: 150 14% 6%;
+  --border: 145 20% 14%;
+  --muted: 150 14% 10%;
+  --muted-foreground: 145 10% 52%;
+
+  --primary: 142 90% 55%;
+  --primary-foreground: 150 15% 3%;
+  --accent: 142 90% 55%;
+  --accent-foreground: 150 15% 3%;
+
+  --destructive: 356 90% 62%;
+
+  --critical: 356 90% 62%;
+  --high: 24 95% 61%;
+  --medium: 45 90% 61%;
+  --low: 142 90% 55%;
+  --info: 195 90% 60%;
+
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", monospace;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+}
+
+/* Faint scanline texture across the whole app — CRT-adjacent, subtle */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    hsl(0 0% 0% / 0.06) 3px,
+    transparent 4px
+  );
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { display: none; }
+}
+
+/* Neon glow utilities */
+.glow-text {
+  text-shadow: 0 0 8px hsl(var(--accent) / 0.6), 0 0 20px hsl(var(--accent) / 0.25);
+}
+.glow-border {
+  box-shadow: 0 0 0 1px hsl(var(--accent) / 0.4), 0 0 16px hsl(var(--accent) / 0.15);
+}
+.glow-border-hover:hover {
+  box-shadow: 0 0 0 1px hsl(var(--accent) / 0.5), 0 0 20px hsl(var(--accent) / 0.25);
+  transition: box-shadow 0.2s ease;
+}
+
+/* Blinking terminal cursor */
+.cursor-blink::after {
+  content: "▊";
+  margin-left: 4px;
+  color: hsl(var(--accent));
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Signature element: scan sweep used on section dividers */
+@keyframes scan-sweep {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.scan-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--accent) / 0.5) 45%,
+    hsl(var(--accent) / 0.9) 50%,
+    hsl(var(--accent) / 0.5) 55%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: scan-sweep 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-sweep { animation: none; }
+}
+
+::selection {
+  background: hsl(var(--accent) / 0.35);
+  color: hsl(var(--background));
+}
+
+/* Custom scrollbar — thin, dark, glows faintly on the track */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--accent) / 0.4);
+}
+
+/* Auth page background — animated scanning grid + pulsing glow. */
+.auth-background {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: hsl(var(--background));
+}
+.auth-background::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  z-index: -2;
+  background-image:
+    linear-gradient(hsl(var(--border) / 0.9) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.9) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: grid-drift 22s linear infinite;
+}
+.auth-background::after {
+  content: "";
+  position: absolute;
+  top: -25%;
+  left: 50%;
+  width: 900px;
+  height: 900px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  z-index: -1;
+  background: radial-gradient(circle, hsl(var(--accent) / 0.35), transparent 65%);
+  animation: glow-pulse 5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 48px 48px, 48px 48px; }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+  50% { opacity: 0.9; transform: translateX(-50%) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-background::before, .auth-background::after { animation: none; }
+}
+
+/* App-wide ambient background for the main content area + landing page */
+.app-background {
+  position: relative;
+  isolation: isolate;
+}
+.app-background::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(hsl(var(--border) / 0.5) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.5) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+.app-background::after {
+  content: "";
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  width: 700px;
+  height: 700px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  z-index: -1;
+  background: radial-gradient(circle, hsl(var(--accent) / 0.10), transparent 65%);
+  pointer-events: none;
+}
+.app-background-active::before { animation: grid-drift 28s linear infinite; }
+.app-background-active::after { animation: glow-pulse 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .app-background-active::before, .app-background-active::after { animation: none; }
+}
+
+/* Report print styles — clean, professional, white-page output */
+@page {
+  size: A4;
+  margin: 18mm 16mm;
+}
+@media print {
+  .no-print { display: none !important; }
+  html, body { background: white !important; color: black !important; }
+  body::before { display: none !important; }
+  main { padding: 0 !important; overflow: visible !important; }
+  * { box-shadow: none !important; }
+}
